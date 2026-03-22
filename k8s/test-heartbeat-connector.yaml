@@ -1,0 +1,16 @@
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaConnector
+metadata:
+  name: test-heartbeat
+  labels:
+    strimzi.io/cluster: my-connect
+spec:
+  class: org.apache.kafka.connect.mirror.MirrorHeartbeatConnector
+  tasksMax: 1
+  config:
+    source.cluster.alias: source
+    target.cluster.alias: target
+    source.cluster.bootstrap.servers: my-cluster-kafka-bootstrap:9092
+    target.cluster.bootstrap.servers: my-cluster-kafka-bootstrap:9092
+    heartbeats.topic.replication.factor: 1
+    emit.heartbeats.interval.seconds: 5

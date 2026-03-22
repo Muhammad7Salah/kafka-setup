@@ -1,0 +1,48 @@
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaConnect
+metadata:
+  name: my-connect
+  annotations:
+    strimzi.io/use-connector-resources: "true"
+spec:
+  version: 4.2.0
+  image: quay.io/strimzi/kafka:0.51.0-kafka-4.2.0
+  replicas: 1
+  bootstrapServers: my-cluster-kafka-bootstrap:9092
+  groupId: connect-cluster-v2
+  configStorageTopic: connect-configs-v2
+  statusStorageTopic: connect-status-v2
+  offsetStorageTopic: connect-offsets-v2
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  jvmOptions:
+    -Xms: 256m
+    -Xmx: 512m
+  livenessProbe:
+    initialDelaySeconds: 180
+    timeoutSeconds: 15
+    failureThreshold: 10
+  readinessProbe:
+    initialDelaySeconds: 90
+    timeoutSeconds: 15
+    failureThreshold: 10
+  config:
+    group.id: connect-cluster-v2
+    offset.storage.topic: connect-offsets-v2
+    config.storage.topic: connect-configs-v2
+    status.storage.topic: connect-status-v2
+    offset.storage.partitions: 1
+    config.storage.partitions: 1
+    status.storage.partitions: 1
+    offset.storage.replication.factor: 1
+    config.storage.replication.factor: 1
+    status.storage.replication.factor: 1
+    key.converter: org.apache.kafka.connect.storage.StringConverter
+    value.converter: org.apache.kafka.connect.json.JsonConverter
+    key.converter.schemas.enable: false
+    value.converter.schemas.enable: false

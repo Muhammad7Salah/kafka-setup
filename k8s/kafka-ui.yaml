@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kafka-ui-config
+data:
+  application.yml: |
+    spring:
+      security:
+        user:
+          name: admin
+          password: admin123
+    kafka:
+      clusters:
+        - name: local
+          bootstrapServers: my-cluster-kafka-bootstrap:9092
+          kafkaConnect:
+            - name: my-connect
+              address: http://my-connect-connect-api:8083
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-ui
+spec:
+  type: NodePort
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30881
+  selector:
+    app: kafka-ui
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka-ui
+  template:
+    metadata:
+      labels:
+        app: kafka-ui
+    spec:
+      containers:
+        - name: kafka-ui
+          image: provectuslabs/kafka-ui:latest
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: config
+              mountPath: /etc/kafka-ui
+          env:
+            - name: SPRING_CONFIG_LOCATION
+              value: file:/etc/kafka-ui/application.yml
+      volumes:
+        - name: config
+          configMap:
+            name: kafka-ui-config
